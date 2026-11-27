@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sizes to make · ZAVERA LUXURY</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Outfit:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="logo" href="/">
+        <span class="logo-mark">Zavera</span>
+        <span class="logo-sub">Luxury</span>
+      </a>
+      <a class="text-link" href="/">The site</a>
+    </header>
+    <main class="sizes-page">
+      <p class="eyebrow">For the house</p>
+      <h1>Sizes to make.</h1>
+      <p class="lede">Each line is a size a customer is waiting for.</p>
+      <div id="tally"></div>
+      <h2>Who is waiting</h2>
+      <div id="people"></div>
+    </main>
+    <script type="module">
+      const tally = document.querySelector("#tally");
+      const people = document.querySelector("#people");
+      const entries = await fetch("/api/waitlist").then((response) => response.json());
+
+      const counts = new Map();
+      entries.forEach((entry) => {
+        entry.items.forEach((item) => {
+          const key = `${item.design}|${item.color}|${item.size}`;
+          const current = counts.get(key) || { ...item, pairs: 0 };
+          current.pairs += item.qty;
+          counts.set(key, current);
+        });
+      });
+
+      if (counts.size === 0) {
+        tally.textContent = "No one has left a size yet.";
+      } else {
+        const table = document.createElement("table");
+        table.className = "size-table";
+        table.innerHTML = "<thead><tr><th>Design</th><th>Colour</th><th>Size</th><th>Pairs</th></tr></thead>";
+        const body = document.createElement("tbody");
+        [...counts.values()]
+          .sort((a, b) => b.pairs - a.pairs || a.design.localeCompare(b.design))
+          .forEach((item) => {
+            const row = document.createElement("tr");
+            [item.design, item.color, item.size, String(item.pairs)].forEach((value) => {
+              const cell = document.createElement("td");
+              cell.textContent = value;
+              row.append(cell);
+            });
+            body.append(row);
+          });
+        table.append(body);
+        tally.append(table);
+      }
+
+      if (entries.length === 0) {
+        people.textContent = "The waitlist is empty.";
+      }
+
+      entries.slice().reverse().forEach((entry) => {
+        const block = document.createElement("article");
+        block.className = "wait-person";
+        const title = document.createElement("h3");
+        title.textContent = entry.name;
+        const contact = document.createElement("p");
+        contact.textContent = [entry.phone, entry.email].filter(Boolean).join(" · ");
+        const list = document.createElement("ul");
+        entry.items.forEach((item) => {
+          const line = document.createElement("li");
+          line.textContent = `${item.qty} × ${item.design} — ${item.color}, size ${item.size}`;
+          list.append(line);
+        });
+        block.append(title, contact, list);
+        people.append(block);
+      });
+    </script>
+  </body>
+</html>
