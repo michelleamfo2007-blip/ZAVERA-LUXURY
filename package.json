@@ -5,6 +5,7 @@
   "description": "ZAVERA LUXURY women's slides and thong sandals",
   "type": "module",
   "scripts": {
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "build": "node build.js"
   }
 }
